@@ -1,0 +1,361 @@
+const STORE_WHATSAPP = "";
+const FREE_SHIPPING_THRESHOLD = 1999;
+const CART_STORAGE_KEY = "wearvibex-cart-v1";
+
+const products = [
+  {
+    id: "meera-kurta",
+    name: "Meera Cotton Kurta",
+    category: "Kurtas",
+    price: 1490,
+    badge: "Bestseller",
+    image: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=800&q=80",
+    alt: "Relaxed neutral cotton kurta",
+  },
+  {
+    id: "sunroom-dress",
+    name: "Sunroom Midi Dress",
+    category: "Dresses",
+    price: 2190,
+    badge: "Just in",
+    image: "https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=800&q=80",
+    alt: "Flowing patterned midi dress",
+  },
+  {
+    id: "slow-morning-set",
+    name: "Slow Morning Co-ord",
+    category: "Sets",
+    price: 2890,
+    badge: "",
+    image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80",
+    alt: "Soft everyday co-ord set",
+  },
+  {
+    id: "gulabi-kurta",
+    name: "Gulabi Everyday Kurta",
+    category: "Kurtas",
+    price: 1690,
+    badge: "",
+    image: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=800&q=80",
+    alt: "Everyday kurta in a warm rose colour",
+  },
+  {
+    id: "weekend-shirt",
+    name: "The Weekend Shirt",
+    category: "Dresses",
+    price: 1990,
+    badge: "Easy favourite",
+    image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=800&q=80",
+    alt: "Easy relaxed outfit for the weekend",
+  },
+  {
+    id: "everywhere-dupatta",
+    name: "Everywhere Cotton Dupatta",
+    category: "Accessories",
+    price: 790,
+    badge: "",
+    image: "https://images.unsplash.com/photo-1601924994987-69e26d50dc26?auto=format&fit=crop&w=800&q=80",
+    alt: "Lightweight cotton scarf",
+  },
+  {
+    id: "terrace-set",
+    name: "Terrace Afternoon Set",
+    category: "Sets",
+    price: 2690,
+    badge: "Small batch",
+    image: "https://images.unsplash.com/photo-1551232864-3f0890e580d9?auto=format&fit=crop&w=800&q=80",
+    alt: "Comfortable coordinated outfit",
+  },
+  {
+    id: "little-sun-dress",
+    name: "Little Sun Dress",
+    category: "Dresses",
+    price: 2390,
+    badge: "",
+    image: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=800&q=80",
+    alt: "A bright, relaxed summer dress",
+  },
+];
+
+const productGrid = document.querySelector("#product-grid");
+const categoryList = document.querySelector("#category-list");
+const searchInput = document.querySelector("#search-input");
+const sortSelect = document.querySelector("#sort-select");
+const resultsMessage = document.querySelector("#results-message");
+const emptyState = document.querySelector("#empty-state");
+const cartDrawer = document.querySelector("#cart-drawer");
+const overlay = document.querySelector("#overlay");
+const cartItems = document.querySelector("#cart-items");
+const cartEmpty = document.querySelector("#cart-empty");
+const drawerFooter = document.querySelector("#drawer-footer");
+const toast = document.querySelector("#toast");
+const checkoutDialog = document.querySelector("#checkout-dialog");
+let activeCategory = "All";
+let cart = loadCart();
+let toastTimeout;
+
+function formatPrice(amount) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+function loadCart() {
+  try {
+    const savedCart = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]");
+    if (!Array.isArray(savedCart)) return [];
+    return savedCart.filter(
+      (item) =>
+        item &&
+        products.some((product) => product.id === item.id) &&
+        Number.isInteger(item.quantity) &&
+        item.quantity > 0,
+    );
+  } catch (error) {
+    console.error("Could not read the saved shopping bag.", error);
+    return [];
+  }
+}
+
+function saveCart() {
+  try {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  } catch (error) {
+    console.error("Could not save the shopping bag.", error);
+    showToast("Your bag could not be saved on this device.");
+  }
+}
+
+function getVisibleProducts() {
+  const searchTerm = searchInput.value.trim().toLowerCase();
+  const visible = products.filter((product) => {
+    const matchesCategory = activeCategory === "All" || product.category === activeCategory;
+    const matchesSearch = `${product.name} ${product.category}`.toLowerCase().includes(searchTerm);
+    return matchesCategory && matchesSearch;
+  });
+
+  if (sortSelect.value === "price-low") visible.sort((a, b) => a.price - b.price);
+  if (sortSelect.value === "price-high") visible.sort((a, b) => b.price - a.price);
+  return visible;
+}
+
+function renderProducts() {
+  const visibleProducts = getVisibleProducts();
+  productGrid.replaceChildren(
+    ...visibleProducts.map((product) => {
+      const card = document.createElement("article");
+      card.className = "product-card";
+      card.innerHTML = `
+        <div class="product-image-wrap">
+          <img class="product-image" src="${product.image}" alt="${product.alt}" loading="lazy" />
+          ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ""}
+          <button class="quick-add" type="button" data-add="${product.id}" aria-label="Add ${product.name} to bag">Add to bag&nbsp; +</button>
+        </div>
+        <div class="product-info">
+          <div>
+            <h3 class="product-name">${product.name}</h3>
+            <p class="product-category">${product.category}</p>
+          </div>
+          <p class="product-price">${formatPrice(product.price)}</p>
+        </div>
+      `;
+      return card;
+    }),
+  );
+  resultsMessage.textContent = `${visibleProducts.length} ${visibleProducts.length === 1 ? "piece" : "pieces"} to love`;
+  emptyState.hidden = visibleProducts.length > 0;
+  productGrid.hidden = visibleProducts.length === 0;
+}
+
+function updateCart() {
+  const totalQuantity = cart.reduce((total, item) => total + item.quantity, 0);
+  const subtotal = cart.reduce((total, item) => {
+    const product = products.find((entry) => entry.id === item.id);
+    return total + product.price * item.quantity;
+  }, 0);
+
+  document.querySelector("#cart-count").textContent = totalQuantity;
+  document.querySelector("#drawer-count").textContent = `(${totalQuantity})`;
+  document.querySelector("#cart-subtotal").textContent = formatPrice(subtotal);
+  cartEmpty.hidden = cart.length > 0;
+  drawerFooter.hidden = cart.length === 0;
+  cartItems.hidden = cart.length === 0;
+
+  if (cart.length > 0) {
+    const amountToFreeShipping = FREE_SHIPPING_THRESHOLD - subtotal;
+    document.querySelector("#shipping-note").textContent =
+      amountToFreeShipping > 0
+        ? `You're ${formatPrice(amountToFreeShipping)} away from free shipping.`
+        : "Lovely — your order qualifies for free shipping.";
+  }
+
+  cartItems.replaceChildren(
+    ...cart.map((item) => {
+      const product = products.find((entry) => entry.id === item.id);
+      const line = document.createElement("div");
+      line.className = "cart-line";
+      line.innerHTML = `
+        <img src="${product.image}" alt="${product.alt}" />
+        <div class="cart-line-info">
+          <h3 class="cart-line-name">${product.name}</h3>
+          <p class="cart-line-category">${product.category}</p>
+          <div class="quantity-control" aria-label="Quantity for ${product.name}">
+            <button type="button" data-quantity="-1" data-id="${product.id}" aria-label="Remove one ${product.name}">−</button>
+            <span>${item.quantity}</span>
+            <button type="button" data-quantity="1" data-id="${product.id}" aria-label="Add one ${product.name}">+</button>
+          </div>
+        </div>
+        <div class="cart-line-trailing">
+          <p class="cart-line-price">${formatPrice(product.price * item.quantity)}</p>
+          <button class="remove-item" type="button" data-remove="${product.id}">Remove</button>
+        </div>
+      `;
+      return line;
+    }),
+  );
+  saveCart();
+}
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("visible");
+  window.clearTimeout(toastTimeout);
+  toastTimeout = window.setTimeout(() => toast.classList.remove("visible"), 2300);
+}
+
+function openCart() {
+  overlay.hidden = false;
+  cartDrawer.classList.add("open");
+  cartDrawer.setAttribute("aria-hidden", "false");
+  document.body.classList.add("drawer-open");
+  document.querySelector("#close-cart").focus();
+}
+
+function closeCart() {
+  overlay.hidden = true;
+  cartDrawer.classList.remove("open");
+  cartDrawer.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("drawer-open");
+  document.querySelector("#open-cart").focus();
+}
+
+function setCategory(category) {
+  activeCategory = category;
+  categoryList.querySelectorAll(".category-chip").forEach((chip) => {
+    const isActive = chip.dataset.category === category;
+    chip.classList.toggle("active", isActive);
+    chip.setAttribute("aria-pressed", String(isActive));
+  });
+  renderProducts();
+}
+
+productGrid.addEventListener("click", (event) => {
+  const addButton = event.target.closest("[data-add]");
+  if (!addButton) return;
+  const existingItem = cart.find((item) => item.id === addButton.dataset.add);
+  if (existingItem) existingItem.quantity += 1;
+  else cart.push({ id: addButton.dataset.add, quantity: 1 });
+  updateCart();
+  showToast("Added to your bag.");
+});
+
+categoryList.addEventListener("click", (event) => {
+  const chip = event.target.closest("[data-category]");
+  if (chip) setCategory(chip.dataset.category);
+});
+
+document.querySelectorAll("[data-nav-category]").forEach((link) => {
+  link.addEventListener("click", () => setCategory(link.dataset.navCategory));
+});
+
+searchInput.addEventListener("input", renderProducts);
+sortSelect.addEventListener("change", renderProducts);
+document.querySelector("#clear-filters").addEventListener("click", () => {
+  searchInput.value = "";
+  sortSelect.value = "featured";
+  setCategory("All");
+});
+document.querySelector("#open-cart").addEventListener("click", openCart);
+document.querySelector("#close-cart").addEventListener("click", closeCart);
+document.querySelector("#continue-shopping").addEventListener("click", closeCart);
+overlay.addEventListener("click", closeCart);
+
+cartItems.addEventListener("click", (event) => {
+  const quantityButton = event.target.closest("[data-quantity]");
+  const removeButton = event.target.closest("[data-remove]");
+
+  if (quantityButton) {
+    const item = cart.find((entry) => entry.id === quantityButton.dataset.id);
+    if (!item) return;
+    item.quantity += Number(quantityButton.dataset.quantity);
+    if (item.quantity <= 0) cart = cart.filter((entry) => entry.id !== item.id);
+    updateCart();
+  }
+
+  if (removeButton) {
+    cart = cart.filter((entry) => entry.id !== removeButton.dataset.remove);
+    updateCart();
+  }
+});
+
+document.querySelector("#checkout-button").addEventListener("click", () => {
+  document.querySelector("#checkout-error").textContent = "";
+  checkoutDialog.showModal();
+  document.querySelector("#customer-name").focus();
+});
+
+document.querySelector("#close-checkout").addEventListener("click", () => checkoutDialog.close());
+checkoutDialog.addEventListener("click", (event) => {
+  if (event.target === checkoutDialog) checkoutDialog.close();
+});
+
+document.querySelector("#checkout-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const errorMessage = document.querySelector("#checkout-error");
+  const phoneNumber = STORE_WHATSAPP.replace(/\D/g, "");
+  if (!phoneNumber) {
+    errorMessage.textContent = "Store WhatsApp is not set up yet. Add your number to STORE_WHATSAPP in app.js before taking orders.";
+    return;
+  }
+
+  const formData = new FormData(event.currentTarget);
+  const name = String(formData.get("name")).trim();
+  const phone = String(formData.get("phone")).trim();
+  const address = String(formData.get("address")).trim();
+  const orderLines = cart.map((item) => {
+    const product = products.find((entry) => entry.id === item.id);
+    return `• ${product.name} × ${item.quantity} — ${formatPrice(product.price * item.quantity)}`;
+  });
+  const total = cart.reduce((sum, item) => {
+    const product = products.find((entry) => entry.id === item.id);
+    return sum + product.price * item.quantity;
+  }, 0);
+  const message = [
+    "Hi wearvibex! I'd like to place an order:",
+    "",
+    ...orderLines,
+    "",
+    `Subtotal: ${formatPrice(total)}`,
+    `Name: ${name}`,
+    `Phone: ${phone}`,
+    `Delivery address: ${address}`,
+  ].join("\n");
+  window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+});
+
+document.querySelector("#newsletter-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  document.querySelector("#newsletter-message").textContent =
+    "Thanks for your interest! Email sign-ups need a mailing-list service to go live.";
+  event.currentTarget.reset();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && cartDrawer.classList.contains("open")) closeCart();
+});
+
+document.querySelector("#current-year").textContent = new Date().getFullYear();
+setCategory("All");
+updateCart();
