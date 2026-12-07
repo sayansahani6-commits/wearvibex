@@ -16,9 +16,9 @@
     <meta property="og:type" content="website" />
     <title>wearvibex — Wear your story</title>
     <link rel="preconnect" href="https://images.unsplash.com" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=2" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="app.js" defer></script>
+    <script src="app.js?v=2" defer></script>
   </head>
   <body>
     <div class="announcement">
@@ -189,6 +189,7 @@
         </div>
         <div class="account-session" id="account-session" hidden>
           <p>Signed in as <strong id="account-phone"></strong></p>
+          <p class="auth-message" id="account-message" aria-live="polite"></p>
           <button class="button button-dark checkout-submit" id="sign-out" type="button">Sign out</button>
         </div>
       </form>

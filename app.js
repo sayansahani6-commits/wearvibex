@@ -282,6 +282,7 @@ function setAuthMode(mode) {
   authMode = mode;
   const isVerifying = mode === "verify";
   authOtpField.hidden = !isVerifying;
+  authOtp.required = isVerifying;
   authPassword.hidden = isVerifying;
   authPassword.required = !isVerifying;
   authPhone.readOnly = isVerifying;
@@ -314,6 +315,7 @@ function updateAuthSession(session) {
   authFields.hidden = isSignedIn;
   accountSession.hidden = !isSignedIn;
   accountPhone.textContent = userPhone;
+  document.querySelector("#account-message").textContent = "";
   if (isSignedIn) setAuthMode("signin");
 }
 
@@ -458,14 +460,17 @@ authModeToggle.addEventListener("click", () => {
 authForm.addEventListener("submit", submitAuth);
 document.querySelector("#sign-out").addEventListener("click", async () => {
   if (!supabaseClient) return;
-  const { error } = await supabaseClient.auth.signOut();
-  if (error) {
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) throw error;
+    updateAuthSession(null);
+    authDialog.close();
+  } catch (error) {
     console.error("Could not sign out.", error);
-    showAuthMessage("We couldn't sign you out. Please try again.", true);
-    return;
+    const accountMessage = document.querySelector("#account-message");
+    accountMessage.textContent = "We couldn't sign you out. Please try again.";
+    accountMessage.classList.add("is-error");
   }
-  updateAuthSession(null);
-  authDialog.close();
 });
 
 if (supabaseClient) {
