@@ -17,6 +17,7 @@
     <title>wearvibex — Wear your story</title>
     <link rel="preconnect" href="https://images.unsplash.com" />
     <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -38,6 +39,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
           <input id="search-input" type="search" placeholder="Search" autocomplete="off" />
         </label>
+        <button class="account-button" id="open-auth" type="button" aria-label="Log in to your account">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg>
+          <span id="account-label">Log in</span>
+        </button>
         <button class="cart-button" id="open-cart" type="button" aria-label="Open shopping bag">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"></path><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg>
           <span>Bag</span><span class="cart-count" id="cart-count">0</span>
@@ -161,6 +166,33 @@
         <button class="button button-dark checkout-button" id="checkout-button" type="button">Place an order on WhatsApp <span aria-hidden="true">↗</span></button>
       </div>
     </aside>
+
+    <dialog class="checkout-dialog auth-dialog" id="auth-dialog" aria-labelledby="auth-title">
+      <form class="checkout-form" id="auth-form">
+        <button class="icon-button dialog-close" id="close-auth" type="button" aria-label="Close login">×</button>
+        <p class="eyebrow">Your wearvibex account</p>
+        <h2 id="auth-title">Welcome <em>back.</em></h2>
+        <p class="dialog-intro">Sign in or create an account with your phone number.</p>
+        <div class="auth-fields" id="auth-fields">
+          <label for="auth-phone">Phone number with country code</label>
+          <input id="auth-phone" name="phone" type="tel" autocomplete="tel" placeholder="+919876543210" required />
+          <label for="auth-password">Password</label>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="8" required />
+          <div class="otp-field" id="otp-field" hidden>
+            <label for="auth-otp">SMS verification code</label>
+            <input id="auth-otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" />
+          </div>
+          <p class="auth-message" id="auth-message" aria-live="polite"></p>
+          <button class="button button-dark checkout-submit" id="auth-submit" type="submit">Sign in <span aria-hidden="true">↗</span></button>
+          <button class="auth-mode-button" id="auth-mode-toggle" type="button">New here? Create an account</button>
+          <p class="auth-config-note" id="auth-config-note"></p>
+        </div>
+        <div class="account-session" id="account-session" hidden>
+          <p>Signed in as <strong id="account-phone"></strong></p>
+          <button class="button button-dark checkout-submit" id="sign-out" type="button">Sign out</button>
+        </div>
+      </form>
+    </dialog>
 
     <dialog class="checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title">
       <form class="checkout-form" id="checkout-form">

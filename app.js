@@ -1,6 +1,8 @@
 const STORE_WHATSAPP = "";
 const FREE_SHIPPING_THRESHOLD = 1999;
 const CART_STORAGE_KEY = "wearvibex-cart-v1";
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
 
 const products = [
   {
@@ -90,6 +92,26 @@ const cartEmpty = document.querySelector("#cart-empty");
 const drawerFooter = document.querySelector("#drawer-footer");
 const toast = document.querySelector("#toast");
 const checkoutDialog = document.querySelector("#checkout-dialog");
+const authDialog = document.querySelector("#auth-dialog");
+const authForm = document.querySelector("#auth-form");
+const authFields = document.querySelector("#auth-fields");
+const authPhone = document.querySelector("#auth-phone");
+const authPassword = document.querySelector("#auth-password");
+const authOtpField = document.querySelector("#otp-field");
+const authOtp = document.querySelector("#auth-otp");
+const authSubmit = document.querySelector("#auth-submit");
+const authMessage = document.querySelector("#auth-message");
+const authModeToggle = document.querySelector("#auth-mode-toggle");
+const authConfigNote = document.querySelector("#auth-config-note");
+const accountSession = document.querySelector("#account-session");
+const accountLabel = document.querySelector("#account-label");
+const accountPhone = document.querySelector("#account-phone");
+let authMode = "signin";
+let pendingPhone = "";
+const supabaseClient =
+  window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
 let activeCategory = "All";
 let cart = loadCart();
 let toastTimeout;
@@ -251,6 +273,108 @@ function setCategory(category) {
   renderProducts();
 }
 
+function showAuthMessage(message, isError) {
+  authMessage.textContent = message;
+  authMessage.classList.toggle("is-error", Boolean(isError));
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const isVerifying = mode === "verify";
+  authOtpField.hidden = !isVerifying;
+  authPassword.hidden = isVerifying;
+  authPassword.required = !isVerifying;
+  authPhone.readOnly = isVerifying;
+  authModeToggle.hidden = isVerifying;
+  authSubmit.innerHTML = isVerifying
+    ? "Verify phone <span aria-hidden=\"true\">↗</span>"
+    : mode === "signup"
+      ? "Create account <span aria-hidden=\"true\">↗</span>"
+      : "Sign in <span aria-hidden=\"true\">↗</span>";
+  document.querySelector("#auth-title").innerHTML =
+    mode === "signup"
+      ? "Join <em>wearvibex.</em>"
+      : isVerifying
+        ? "Verify your <em>number.</em>"
+        : "Welcome <em>back.</em>";
+  authPassword.autocomplete = mode === "signup" ? "new-password" : "current-password";
+  authModeToggle.textContent =
+    mode === "signup" ? "Already have an account? Sign in" : "New here? Create an account";
+  showAuthMessage("", false);
+}
+
+function updateAuthSession(session) {
+  const userPhone = session && session.user ? session.user.phone : "";
+  const isSignedIn = Boolean(userPhone);
+  accountLabel.textContent = isSignedIn ? "Account" : "Log in";
+  document.querySelector("#open-auth").setAttribute(
+    "aria-label",
+    isSignedIn ? "Open your account" : "Log in to your account",
+  );
+  authFields.hidden = isSignedIn;
+  accountSession.hidden = !isSignedIn;
+  accountPhone.textContent = userPhone;
+  if (isSignedIn) setAuthMode("signin");
+}
+
+async function submitAuth(event) {
+  event.preventDefault();
+  if (!supabaseClient) {
+    showAuthMessage(
+      "Login setup is not connected yet. The store owner must add the Supabase project URL and public anon key in app.js.",
+      true,
+    );
+    return;
+  }
+
+  const phone = authMode === "verify" ? pendingPhone : authPhone.value.trim();
+  const password = authPassword.value;
+  if (authMode !== "verify" && !/^\+[1-9]\d{7,14}$/.test(phone)) {
+    showAuthMessage("Enter your number in international format, for example +919876543210.", true);
+    return;
+  }
+
+  authSubmit.disabled = true;
+  try {
+    if (authMode === "verify") {
+      const { error } = await supabaseClient.auth.verifyOtp({
+        phone,
+        token: authOtp.value.trim(),
+        type: "sms",
+      });
+      if (error) throw error;
+      showAuthMessage("Phone verified. Your account is ready.", false);
+      authDialog.close();
+      return;
+    }
+
+    if (authMode === "signup") {
+      const { data, error } = await supabaseClient.auth.signUp({ phone, password });
+      if (error) throw error;
+      if (data.session) {
+        updateAuthSession(data.session);
+        showAuthMessage("Your account is ready.", false);
+        authDialog.close();
+      } else {
+        pendingPhone = phone;
+        setAuthMode("verify");
+        showAuthMessage("Enter the SMS code sent to your phone to finish creating your account.", false);
+      }
+      return;
+    }
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ phone, password });
+    if (error) throw error;
+    updateAuthSession(data.session);
+    authDialog.close();
+  } catch (error) {
+    console.error("Account authentication failed.", error);
+    showAuthMessage(error.message || "We couldn't complete that request. Check your details and try again.", true);
+  } finally {
+    authSubmit.disabled = false;
+  }
+}
+
 productGrid.addEventListener("click", (event) => {
   const addButton = event.target.closest("[data-add]");
   if (!addButton) return;
@@ -306,6 +430,48 @@ document.querySelector("#checkout-button").addEventListener("click", () => {
   document.querySelector("#customer-name").focus();
 });
 
+document.querySelector("#open-auth").addEventListener("click", () => {
+  showAuthMessage("", false);
+  document.querySelector("#auth-config-note").textContent = supabaseClient
+    ? "Your password is handled securely by Supabase; wearvibex never stores it."
+    : "Account access needs a Supabase project and SMS provider setup before it can work.";
+  if (authDialog.open) return;
+  authDialog.showModal();
+  if (supabaseClient) {
+    supabaseClient.auth.getSession().then(({ data, error }) => {
+      if (error) {
+        console.error("Could not check the account session.", error);
+        showAuthMessage("We couldn't check your account session. Please try again.", true);
+        return;
+      }
+      updateAuthSession(data.session);
+    });
+  }
+});
+document.querySelector("#close-auth").addEventListener("click", () => authDialog.close());
+authDialog.addEventListener("click", (event) => {
+  if (event.target === authDialog) authDialog.close();
+});
+authModeToggle.addEventListener("click", () => {
+  setAuthMode(authMode === "signup" ? "signin" : "signup");
+});
+authForm.addEventListener("submit", submitAuth);
+document.querySelector("#sign-out").addEventListener("click", async () => {
+  if (!supabaseClient) return;
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) {
+    console.error("Could not sign out.", error);
+    showAuthMessage("We couldn't sign you out. Please try again.", true);
+    return;
+  }
+  updateAuthSession(null);
+  authDialog.close();
+});
+
+if (supabaseClient) {
+  supabaseClient.auth.onAuthStateChange((_event, session) => updateAuthSession(session));
+}
+
 document.querySelector("#close-checkout").addEventListener("click", () => checkoutDialog.close());
 checkoutDialog.addEventListener("click", (event) => {
   if (event.target === checkoutDialog) checkoutDialog.close();
@@ -357,5 +523,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 document.querySelector("#current-year").textContent = new Date().getFullYear();
+setAuthMode("signin");
+updateAuthSession(null);
 setCategory("All");
 updateCart();

@@ -36,6 +36,8 @@ img { display: block; width: 100%; }
 .search-box svg, .cart-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .search-box input { width: 102px; border: 0; outline: 0; background: transparent; font-size: 11px; }
 .search-box input::placeholder { color: var(--muted); }
+.account-button { display: flex; align-items: center; gap: 6px; padding: 0; border: 0; background: transparent; cursor: pointer; font-size: 10px; white-space: nowrap; }
+.account-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .cart-button { display: flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none; font-size: 11px; cursor: pointer; }
 .cart-count { display: grid; width: 19px; height: 19px; place-items: center; border-radius: 50%; background: var(--sage); font-size: 10px; }
 
@@ -147,6 +149,18 @@ h1 em, h2 em { color: var(--accent); font-weight: 500; }
 .checkout-form input:focus, .checkout-form textarea:focus { border-color: var(--ink); }
 .form-error { min-height: 14px; margin: 12px 0 3px; color: #a63e2e; font-size: 10px; line-height: 1.5; }
 .checkout-submit { width: 100%; }
+.auth-dialog { width: min(440px, calc(100% - 28px)); }
+.auth-fields[hidden], .account-session[hidden], .otp-field[hidden] { display: none; }
+.auth-fields > label, .otp-field label { margin: 13px 0 7px; font-size: 10px; }
+.auth-fields > input, .otp-field input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 0; outline: 0; background: transparent; font-size: 11px; }
+.auth-fields > input:focus, .otp-field input:focus { border-color: var(--ink); }
+.auth-fields > input[hidden] { display: none; }
+.auth-mode-button { align-self: center; margin-top: 16px; padding: 5px; border: 0; border-bottom: 1px solid currentColor; background: transparent; cursor: pointer; font-size: 10px; }
+.auth-config-note, .auth-message, .account-session { margin: 14px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.auth-message { min-height: 15px; }
+.auth-message.is-error { color: #a63e2e; }
+.account-session strong { overflow-wrap: anywhere; }
+.account-session .button { margin-top: 16px; }
 .toast { position: fixed; z-index: 12; bottom: 22px; left: 50%; padding: 12px 18px; background: var(--ink); color: #fff; font-size: 10px; opacity: 0; pointer-events: none; transform: translate(-50%, 12px); transition: opacity .2s ease, transform .2s ease; }
 .toast.visible { opacity: 1; transform: translate(-50%, 0); }
 
@@ -169,8 +183,10 @@ h1 em, h2 em { color: var(--accent); font-weight: 500; }
   .site-header { min-height: 66px; padding: 0 18px; gap: 10px; }
   .wordmark { font-size: 27px; }
   .main-nav { display: none; }
-  .header-actions { gap: 13px; margin-left: auto; }
+  .header-actions { gap: 12px; margin-left: auto; }
   .search-box input { width: 70px; }
+  .account-button { gap: 4px; font-size: 9px; }
+  .account-button svg { width: 16px; height: 16px; }
   .cart-button { gap: 5px; }
   .hero { display: flex; min-height: 0; flex-direction: column; padding: 34px 18px 42px; }
   .hero-copy { padding: 20px 0 27px; }
