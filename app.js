@@ -1,4 +1,4 @@
-const STORE_WHATSAPP = "";
+const STORE_WHATSAPP = "+919229762921";
 const FREE_SHIPPING_THRESHOLD = 1999;
 const CART_STORAGE_KEY = "wearvibex-cart-v1";
 const SUPABASE_URL = "";
