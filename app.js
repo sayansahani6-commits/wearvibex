@@ -4,7 +4,7 @@ const CART_STORAGE_KEY = "wearvibex-cart-v1";
 const SUPABASE_URL = "";
 const SUPABASE_ANON_KEY = "";
 
-const products = [
+const products = [   {     id: "classy-ravishing-men-jackets",     name: "Classy Ravishing Men Jackets",     category: "Jackets",     price: 1349,     badge: "New",     image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=800&q=80",     alt: "Placeholder image of a men's synthetic leather jacket",     details: "Synthetic leather · Solid pattern · Long sleeves · Net quantity: 1 · Sizes: S, M, L, XL",     sizeGuide: "S: Chest 40 in, length 26 in, waist 38 in, hip 39 in | M: Chest 42 in, length 27 in, waist 40 in, hip 41 in | L: Chest 44 in, length 28 in, waist 42 in, hip 43 in | XL: Chest 46 in, length 29 in, waist 44 in, hip 45 in",   },
   {
     id: "meera-kurta",
     name: "Meera Cotton Kurta",
@@ -178,7 +178,7 @@ function renderProducts() {
         <div class="product-info">
           <div>
             <h3 class="product-name">${product.name}</h3>
-            <p class="product-category">${product.category}</p>
+            <p class="product-category">${product.category}</p>${product.details ? `<details><summary>Product details &amp; size guide</summary><p>${product.details}</p><p>${product.sizeGuide}</p></details>` : ""}
           </div>
           <p class="product-price">${formatPrice(product.price)}</p>
         </div>
