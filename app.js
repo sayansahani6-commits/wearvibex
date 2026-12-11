@@ -4,7 +4,7 @@ const CART_STORAGE_KEY = "wearvibex-cart-v1";
 const SUPABASE_URL = "";
 const SUPABASE_ANON_KEY = "";
 
-const products = [   {     id: "classy-ravishing-men-jackets",     name: "Classy Ravishing Men Jackets",     category: "Jackets",     price: 1349,     badge: "New",     image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=1200&q=90",     alt: "Placeholder image of a men's synthetic leather jacket",     details: "Synthetic leather · Solid pattern · Long sleeves · Net quantity: 1 · Sizes: S, M, L, XL",     sizeGuide: "S: Chest 40 in, length 26 in, waist 38 in, hip 39 in | M: Chest 42 in, length 27 in, waist 40 in, hip 41 in | L: Chest 44 in, length 28 in, waist 42 in, hip 43 in | XL: Chest 46 in, length 29 in, waist 44 in, hip 45 in",   },
+const products = [{ id: "classic-turtleneck-sweater", name: "Classic Turtleneck Sweater", category: "Sweaters", price: 499, badge: "Special price", image: "turtleneck-sweater.jpeg", alt: "Wearvibex black and white turtleneck sweaters", details: "Classic fit · Turtleneck design · Ribbed finish" },   {     id: "classy-ravishing-men-jackets",     name: "Classy Ravishing Men Jackets",     category: "Jackets",     price: 1349,     badge: "New",     image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=1200&q=90",     alt: "Placeholder image of a men's synthetic leather jacket",     details: "Synthetic leather · Solid pattern · Long sleeves · Net quantity: 1 · Sizes: S, M, L, XL",     sizeGuide: "S: Chest 40 in, length 26 in, waist 38 in, hip 39 in | M: Chest 42 in, length 27 in, waist 40 in, hip 41 in | L: Chest 44 in, length 28 in, waist 42 in, hip 43 in | XL: Chest 46 in, length 29 in, waist 44 in, hip 45 in",   },
   {
     id: "meera-kurta",
     name: "Meera Cotton Kurta",
@@ -532,3 +532,50 @@ setAuthMode("signin");
 updateAuthSession(null);
 setCategory("All");
 updateCart();
+
+const sweaterChip = document.createElement("button");
+sweaterChip.type = "button";
+sweaterChip.className = "category-chip";
+sweaterChip.dataset.category = "Sweaters";
+sweaterChip.textContent = "Sweaters";
+categoryList.append(sweaterChip);
+
+const productZoomDialog = document.createElement("dialog");
+productZoomDialog.className = "product-zoom-dialog";
+productZoomDialog.setAttribute("aria-label", "Zoomed product image");
+productZoomDialog.innerHTML = '<div class="product-zoom-toolbar"><span class="product-zoom-label">PRODUCT IMAGE · <span id="product-zoom-level">100%</span></span><div class="product-zoom-controls"><button type="button" data-zoom="out" aria-label="Zoom out">−</button><button type="button" data-zoom="reset" aria-label="Reset zoom">RESET</button><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-close-zoom aria-label="Close image">×</button></div></div><div class="product-zoom-viewport"><img class="product-zoom-image" alt="" /></div><p class="product-zoom-hint">USE + / − OR YOUR MOUSE WHEEL TO ZOOM</p>';
+document.body.append(productZoomDialog);
+
+const productZoomImage = productZoomDialog.querySelector(".product-zoom-image");
+const productZoomViewport = productZoomDialog.querySelector(".product-zoom-viewport");
+const productZoomLevel = productZoomDialog.querySelector("#product-zoom-level");
+let productZoom = 1;
+
+function setProductZoom(nextZoom) {
+  productZoom = Math.min(3, Math.max(1, nextZoom));
+  productZoomImage.style.transform = "scale(" + productZoom + ")";
+  productZoomLevel.textContent = Math.round(productZoom * 100) + "%";
+}
+
+productGrid.addEventListener("click", (event) => {
+  const thumbnail = event.target.closest(".product-image");
+  if (!thumbnail) return;
+  productZoomImage.src = thumbnail.currentSrc || thumbnail.src;
+  productZoomImage.alt = thumbnail.alt;
+  setProductZoom(1);
+  productZoomDialog.showModal();
+});
+
+productZoomDialog.querySelector('[data-zoom="in"]').addEventListener("click", () => setProductZoom(productZoom + 0.25));
+productZoomDialog.querySelector('[data-zoom="out"]').addEventListener("click", () => setProductZoom(productZoom - 0.25));
+productZoomDialog.querySelector('[data-zoom="reset"]').addEventListener("click", () => setProductZoom(1));
+productZoomDialog.querySelector("[data-close-zoom]").addEventListener("click", () => productZoomDialog.close());
+productZoomViewport.addEventListener("wheel", (event) => {
+  event.preventDefault();
+  setProductZoom(productZoom + (event.deltaY < 0 ? 0.15 : -0.15));
+}, { passive: false });
+productZoomImage.addEventListener("click", () => setProductZoom(productZoom === 1 ? 1.5 : 1));
+productZoomDialog.addEventListener("click", (event) => {
+  if (event.target === productZoomDialog) productZoomDialog.close();
+});
+productZoomDialog.addEventListener("close", () => setProductZoom(1));
