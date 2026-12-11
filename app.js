@@ -4,7 +4,7 @@ const CART_STORAGE_KEY = "wearvibex-cart-v1";
 const SUPABASE_URL = "";
 const SUPABASE_ANON_KEY = "";
 
-const products = [{ id: "classic-turtleneck-sweater", name: "Classic Turtleneck Sweater", category: "Sweaters", price: 499, badge: "Special price", image: "turtleneck-sweater.jpeg", alt: "Wearvibex black and white turtleneck sweaters", details: "Classic fit · Turtleneck design · Ribbed finish", sizeGuide: "Please message us on WhatsApp to confirm available sizes." },   {     id: "classy-ravishing-men-jackets",     name: "Classy Ravishing Men Jackets",     category: "Jackets",     price: 1349,     badge: "New",     image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=1200&q=90",     alt: "Placeholder image of a men's synthetic leather jacket",     details: "Synthetic leather · Solid pattern · Long sleeves · Net quantity: 1 · Sizes: S, M, L, XL",     sizeGuide: "S: Chest 40 in, length 26 in, waist 38 in, hip 39 in | M: Chest 42 in, length 27 in, waist 40 in, hip 41 in | L: Chest 44 in, length 28 in, waist 42 in, hip 43 in | XL: Chest 46 in, length 29 in, waist 44 in, hip 45 in",   },
+const products = [{ id: "classic-turtleneck-sweater", name: "Classic Turtleneck Sweater (B1G1 Pair)", category: "Sweaters", price: 499, badge: "B1G1 · 2 FOR ₹499", image: "turtleneck-sweater.jpeg", alt: "Wearvibex black and white turtleneck sweaters", details: "Buy 1 Get 1 Free · 2 sweaters total for ₹499.", sizeGuide: "Please message us on WhatsApp to confirm available sizes.", bundleQuantity: 2 },   {     id: "classy-ravishing-men-jackets",     name: "Classy Ravishing Men Jackets",     category: "Jackets",     price: 1349,     badge: "New",     image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=1200&q=90",     alt: "Placeholder image of a men's synthetic leather jacket",     details: "Synthetic leather · Solid pattern · Long sleeves · Net quantity: 1 · Sizes: S, M, L, XL",     sizeGuide: "S: Chest 40 in, length 26 in, waist 38 in, hip 39 in | M: Chest 42 in, length 27 in, waist 40 in, hip 41 in | L: Chest 44 in, length 28 in, waist 42 in, hip 43 in | XL: Chest 46 in, length 29 in, waist 44 in, hip 45 in",   },
   {
     id: "meera-kurta",
     name: "Meera Cotton Kurta",
@@ -173,7 +173,7 @@ function renderProducts() {
         <div class="product-image-wrap">
           <img class="product-image" src="${product.image}" alt="${product.alt}" loading="lazy" />
           ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ""}
-          <button class="quick-add" type="button" data-add="${product.id}" aria-label="Add ${product.name} to bag">Add to bag&nbsp; +</button>
+          <button class="quick-add" type="button" data-add="${product.id}" aria-label="${product.bundleQuantity ? "Add one offer pair of " : "Add "}${product.name} to bag">${product.bundleQuantity ? "Add 1 pair&nbsp; +" : "Add to bag&nbsp; +"}</button>
         </div>
         <div class="product-info">
           <div>
@@ -222,11 +222,11 @@ function updateCart() {
         <img src="${product.image}" alt="${product.alt}" />
         <div class="cart-line-info">
           <h3 class="cart-line-name">${product.name}</h3>
-          <p class="cart-line-category">${product.category}</p>
-          <div class="quantity-control" aria-label="Quantity for ${product.name}">
-            <button type="button" data-quantity="-1" data-id="${product.id}" aria-label="Remove one ${product.name}">−</button>
+          <p class="cart-line-category">${product.bundleQuantity ? "Buy 1 Get 1 Free · 2 sweaters per pair" : product.category}</p>
+          <div class="quantity-control" aria-label="${product.bundleQuantity ? "Offer pair quantity" : "Quantity"} for ${product.name}">
+            <button type="button" data-quantity="-1" data-id="${product.id}" aria-label="Remove one ${product.bundleQuantity ? "offer pair of " : ""}${product.name}">−</button>
             <span>${item.quantity}</span>
-            <button type="button" data-quantity="1" data-id="${product.id}" aria-label="Add one ${product.name}">+</button>
+            <button type="button" data-quantity="1" data-id="${product.id}" aria-label="Add one ${product.bundleQuantity ? "offer pair of " : ""}${product.name}">+</button>
           </div>
         </div>
         <div class="cart-line-trailing">
@@ -497,7 +497,7 @@ document.querySelector("#checkout-form").addEventListener("submit", (event) => {
   const address = String(formData.get("address")).trim();
   const orderLines = cart.map((item) => {
     const product = products.find((entry) => entry.id === item.id);
-    return `• ${product.name} × ${item.quantity} — ${formatPrice(product.price * item.quantity)}`;
+    return product.bundleQuantity ? "• " + product.name + " — " + item.quantity + " pair" + (item.quantity === 1 ? "" : "s") + " (" + item.quantity * product.bundleQuantity + " sweaters total, Buy 1 Get 1 Free) — " + formatPrice(product.price * item.quantity) : "• " + product.name + " × " + item.quantity + " — " + formatPrice(product.price * item.quantity);
   });
   const total = cart.reduce((sum, item) => {
     const product = products.find((entry) => entry.id === item.id);
