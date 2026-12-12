@@ -69,7 +69,7 @@ const products = [{ id: "wide-leg-trousers", name: "Navy Wide Leg Trousers", cat
     alt: "Comfortable coordinated outfit",
   },
   {
-    id: "little-sun-dress",
+    id: "wearvibex-slides",     name: "WearVibeX Men's Slide Slippers",     category: "Slippers",     price: 249,     badge: "New · ₹249",     image: "wearvibex-promo.jpeg",     gallery: ["wearvibex-promo.jpeg", "wearvibex-product.jpeg"],     alt: "WearVibeX men's black slide slippers",     details: "Lightweight · Soft footbed · Anti-skid sole · Durable strap",     sizeGuide: "Please WhatsApp us to confirm available sizes.",   },   {     id: "wearvibex-watch",     name: "WearVibeX Classic Men's Watch",     category: "Watches",     price: 199,     badge: "Special price · ₹199",     image: "wearvibex-watch-promo.jpeg",     gallery: ["wearvibex-watch-promo.jpeg", "wearvibex-watch-detail.jpeg"],     alt: "WearVibeX men's stainless-steel watch with dark dial",     details: "Classic design · Stainless-steel strap · Quartz movement",     sizeGuide: "Please WhatsApp us to confirm availability.",   },   id: "little-sun-dress",
     name: "Little Sun Dress",
     category: "Dresses",
     price: 2390,
@@ -171,7 +171,7 @@ function renderProducts() {
       card.className = "product-card";
       card.innerHTML = `
         <div class="product-image-wrap">
-          <img class="product-image" src="${product.image}" alt="${product.alt}" loading="lazy" />
+          ${product.gallery ? `<div class="product-image-gallery">${product.gallery.map((image) => `<img class="product-image" src="${image}" alt="${product.alt}" loading="lazy" />`).join("")}</div>` : `<img class="product-image" src="${product.image}" alt="${product.alt}" loading="lazy" />`}
           ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ""}
           <button class="quick-add" type="button" data-add="${product.id}" aria-label="${product.bundleQuantity ? "Add one offer pair of " : "Add "}${product.name} to bag">${product.bundleQuantity ? "Add 1 pair&nbsp; +" : "Add to bag&nbsp; +"}</button>
         </div>
@@ -538,7 +538,7 @@ sweaterChip.type = "button";
 sweaterChip.className = "category-chip";
 sweaterChip.dataset.category = "Sweaters";
 sweaterChip.textContent = "Sweaters";
-categoryList.append(sweaterChip); const watchChip = document.createElement("button"); watchChip.type = "button"; watchChip.className = "category-chip"; watchChip.dataset.category = "Watches"; watchChip.textContent = "Watches"; categoryList.append(watchChip); const trousersChip = document.createElement("button"); trousersChip.type = "button"; trousersChip.className = "category-chip"; trousersChip.dataset.category = "Trousers"; trousersChip.textContent = "Trousers"; categoryList.append(trousersChip);
+categoryList.append(sweaterChip); const watchChip = document.createElement("button"); watchChip.type = "button"; watchChip.className = "category-chip"; watchChip.dataset.category = "Watches"; watchChip.textContent = "Watches"; categoryList.append(watchChip); const trousersChip = document.createElement("button"); trousersChip.type = "button"; trousersChip.className = "category-chip"; trousersChip.dataset.category = "Trousers"; trousersChip.textContent = "Trousers"; categoryList.append(trousersChip); const slippersChip = document.createElement("button"); slippersChip.type = "button"; slippersChip.className = "category-chip"; slippersChip.dataset.category = "Slippers"; slippersChip.textContent = "Slippers"; categoryList.append(slippersChip);
 
 const productZoomDialog = document.createElement("dialog");
 productZoomDialog.className = "product-zoom-dialog";
