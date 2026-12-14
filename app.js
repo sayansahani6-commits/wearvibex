@@ -3,6 +3,7 @@ const FREE_SHIPPING_THRESHOLD = 1999;
 const DISCOUNT_CODE = "WEARVIBEX@";
 const DISCOUNT_RATE = 0.1;
 const CART_STORAGE_KEY = "wearvibex-cart-v1";
+const PRODUCT_SIZES = { "premium-pleated-shirt": ["S", "M", "L"] };
 const SUPABASE_URL = "";
 const SUPABASE_ANON_KEY = "";
 
@@ -135,7 +136,8 @@ function loadCart() {
         item &&
         products.some((product) => product.id === item.id) &&
         Number.isInteger(item.quantity) &&
-        item.quantity > 0,
+        item.quantity > 0 &&
+        (!PRODUCT_SIZES[item.id] || PRODUCT_SIZES[item.id].includes(item.size)),
     );
   } catch (error) {
     console.error("Could not read the saved shopping bag.", error);
@@ -172,6 +174,7 @@ function renderProducts() {
       const card = document.createElement("article");
       card.className = "product-card";
       const hasImages = Boolean(product.image || product.gallery?.length);
+      const sizes = PRODUCT_SIZES[product.id];
       card.innerHTML = `
         ${hasImages ? `<div class="product-image-wrap">
           ${product.gallery ? `<div class="product-image-gallery">${product.gallery.map((image) => `<img class="product-image" src="${image}" alt="${product.alt}" loading="lazy" />`).join("")}</div>` : `<img class="product-image" src="${product.image}" alt="${product.alt}" loading="lazy" />`}
@@ -181,10 +184,11 @@ function renderProducts() {
         <div class="product-info">
           <div>
             <h3 class="product-name">${product.name}</h3>
-            <p class="product-category">${product.category}</p>${product.details ? `<details><summary>Product details &amp; size guide</summary><p>${product.details}</p><p>${product.sizeGuide}</p></details>` : ""}
+            <p class="product-category">${product.category}</p>${product.details ? `<details><summary>Product details &amp; size guide</summary><p>${product.details}</p><p>${sizes ? `Available sizes: ${sizes.join(", ")}` : product.sizeGuide}</p></details>` : ""}
           </div>
           <p class="product-price">${formatPrice(product.price)}</p>
         </div>
+        ${sizes ? `<label class="product-size-control" for="size-${product.id}"><span>Choose size</span><select id="size-${product.id}" data-product-size="${product.id}"><option value="">Select size</option>${sizes.map((size) => `<option value="${size}">${size}</option>`).join("")}</select></label>` : ""}
         ${hasImages ? "" : `<button class="quick-add quick-add-text" type="button" data-add="${product.id}" aria-label="${product.bundleQuantity ? "Add one offer pair of " : "Add "}${product.name} to bag">${product.bundleQuantity ? "Add 1 pair&nbsp; +" : "Add to bag&nbsp; +"}</button>`}
       `;
       return card;
@@ -226,16 +230,16 @@ function updateCart() {
         ${product.image ? `<img src="${product.image}" alt="${product.alt}" />` : ""}
         <div class="cart-line-info">
           <h3 class="cart-line-name">${product.name}</h3>
-          <p class="cart-line-category">${product.bundleQuantity ? "Buy 1 Get 1 Free · 2 sweaters per pair" : product.category}</p>
+          <p class="cart-line-category">${product.bundleQuantity ? "Buy 1 Get 1 Free · 2 sweaters per pair" : product.category}${item.size ? ` · Size: ${item.size}` : ""}</p>
           <div class="quantity-control" aria-label="${product.bundleQuantity ? "Offer pair quantity" : "Quantity"} for ${product.name}">
-            <button type="button" data-quantity="-1" data-id="${product.id}" aria-label="Remove one ${product.bundleQuantity ? "offer pair of " : ""}${product.name}">−</button>
+            <button type="button" data-quantity="-1" data-id="${product.id}" data-size="${item.size || ""}" aria-label="Remove one ${product.bundleQuantity ? "offer pair of " : ""}${product.name}">−</button>
             <span>${item.quantity}</span>
-            <button type="button" data-quantity="1" data-id="${product.id}" aria-label="Add one ${product.bundleQuantity ? "offer pair of " : ""}${product.name}">+</button>
+            <button type="button" data-quantity="1" data-id="${product.id}" data-size="${item.size || ""}" aria-label="Add one ${product.bundleQuantity ? "offer pair of " : ""}${product.name}">+</button>
           </div>
         </div>
         <div class="cart-line-trailing">
           <p class="cart-line-price">${formatPrice(product.price * item.quantity)}</p>
-          <button class="remove-item" type="button" data-remove="${product.id}">Remove</button>
+          <button class="remove-item" type="button" data-remove="${product.id}" data-size="${item.size || ""}">Remove</button>
         </div>
       `;
       return line;
@@ -384,9 +388,16 @@ async function submitAuth(event) {
 productGrid.addEventListener("click", (event) => {
   const addButton = event.target.closest("[data-add]");
   if (!addButton) return;
-  const existingItem = cart.find((item) => item.id === addButton.dataset.add);
+  const productId = addButton.dataset.add;
+  const sizes = PRODUCT_SIZES[productId];
+  const size = sizes ? productGrid.querySelector(`[data-product-size="${productId}"]`).value : "";
+  if (sizes && !sizes.includes(size)) {
+    showToast("Please select a shirt size (S, M or L).");
+    return;
+  }
+  const existingItem = cart.find((item) => item.id === productId && (item.size || "") === size);
   if (existingItem) existingItem.quantity += 1;
-  else cart.push({ id: addButton.dataset.add, quantity: 1 });
+  else cart.push({ id: productId, quantity: 1, ...(size ? { size } : {}) });
   updateCart();
   showToast("Added to your bag.");
 });
@@ -417,7 +428,7 @@ cartItems.addEventListener("click", (event) => {
   const removeButton = event.target.closest("[data-remove]");
 
   if (quantityButton) {
-    const item = cart.find((entry) => entry.id === quantityButton.dataset.id);
+    const item = cart.find((entry) => entry.id === quantityButton.dataset.id && (entry.size || "") === quantityButton.dataset.size);
     if (!item) return;
     item.quantity += Number(quantityButton.dataset.quantity);
     if (item.quantity <= 0) cart = cart.filter((entry) => entry.id !== item.id);
@@ -425,7 +436,7 @@ cartItems.addEventListener("click", (event) => {
   }
 
   if (removeButton) {
-    cart = cart.filter((entry) => entry.id !== removeButton.dataset.remove);
+    cart = cart.filter((entry) => entry.id !== removeButton.dataset.remove || (entry.size || "") !== removeButton.dataset.size);
     updateCart();
   }
 });
@@ -537,7 +548,7 @@ document.querySelector("#checkout-form").addEventListener("submit", (event) => {
   }
   const orderLines = cart.map((item) => {
     const product = products.find((entry) => entry.id === item.id);
-    return product.bundleQuantity ? "• " + product.name + " — " + item.quantity + " pair" + (item.quantity === 1 ? "" : "s") + " (" + item.quantity * product.bundleQuantity + " sweaters total, Buy 1 Get 1 Free) — " + formatPrice(product.price * item.quantity) : "• " + product.name + " × " + item.quantity + " — " + formatPrice(product.price * item.quantity);
+    return product.bundleQuantity ? "• " + product.name + " — " + item.quantity + " pair" + (item.quantity === 1 ? "" : "s") + " (" + item.quantity * product.bundleQuantity + " sweaters total, Buy 1 Get 1 Free) — " + formatPrice(product.price * item.quantity) : "• " + product.name + (item.size ? " (Size: " + item.size + ")" : "") + " × " + item.quantity + " — " + formatPrice(product.price * item.quantity);
   });
   const subtotal = getCartSubtotal();
   const discount = discountCode ? Math.round(subtotal * DISCOUNT_RATE) : 0;

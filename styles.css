@@ -80,6 +80,8 @@ h1 em, h2 em { color: var(--accent); font-weight: 500; }
 .quick-add-text { position: static; width: 100%; margin-top: 13px; background: var(--ink); color: #fff; }
 .quick-add:hover { background: var(--ink); color: #fff; }
 .product-info { display: flex; align-items: start; justify-content: space-between; gap: 10px; padding-top: 13px; }
+.product-size-control { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 11px; color: var(--muted); font-size: 10px; }
+.product-size-control select { min-width: 90px; padding: 8px 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 10px; }
 .product-name { margin: 0 0 5px; font-size: 11px; font-weight: 500; }
 .product-category { margin: 0; color: var(--muted); font-size: 9px; }
 .product-price { margin: 0; white-space: nowrap; font-size: 11px; }
