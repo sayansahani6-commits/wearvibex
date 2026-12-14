@@ -504,10 +504,10 @@ function updateCheckoutDiscount() {
   const subtotal = getCartSubtotal();
   const discount = isValid ? Math.round(subtotal * DISCOUNT_RATE) : 0;
   discountCodeNote.textContent = isValid
-    ? `Code applied — you save ${formatPrice(discount)} (10% off).`
+    ? `Referral discount applied — you save ${formatPrice(discount)} (10% off).`
     : code
-      ? "That code isn't valid. Try WEARVIBEX@."
-      : "Use WEARVIBEX@ for 10% off.";
+      ? "That referral code isn't valid."
+      : "Enter your referral code to get 10% off.";
   discountCodeNote.classList.toggle("is-applied", isValid);
   discountCodeNote.classList.toggle("is-error", Boolean(code) && !isValid);
   checkoutTotal.textContent = isValid
@@ -532,7 +532,7 @@ document.querySelector("#checkout-form").addEventListener("submit", (event) => {
   const address = String(formData.get("address")).trim();
   const discountCode = String(formData.get("discountCode")).trim();
   if (discountCode && discountCode.toUpperCase() !== DISCOUNT_CODE) {
-    errorMessage.textContent = "That discount code isn't valid. Enter WEARVIBEX@ or leave it blank.";
+    errorMessage.textContent = "That referral code isn't valid. Check it or leave it blank.";
     return;
   }
   const orderLines = cart.map((item) => {
@@ -547,7 +547,7 @@ document.querySelector("#checkout-form").addEventListener("submit", (event) => {
     ...orderLines,
     "",
     `Subtotal: ${formatPrice(subtotal)}`,
-    ...(discountCode ? [`Discount code: ${DISCOUNT_CODE}`, `Discount (10%): −${formatPrice(discount)}`] : []),
+    ...(discountCode ? [`Referral discount (10%): −${formatPrice(discount)}`] : []),
     `Total: ${formatPrice(subtotal - discount)}`,
     `Name: ${name}`,
     `Phone: ${phone}`,
