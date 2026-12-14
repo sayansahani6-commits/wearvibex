@@ -4,14 +4,14 @@ const CART_STORAGE_KEY = "wearvibex-cart-v1";
 const SUPABASE_URL = "";
 const SUPABASE_ANON_KEY = "";
 
-const products = [{ id: "premium-pleated-shirt", name: "Premium Pleated Shirt", category: "Shirts", price: 349, badge: "Special price · ₹349", image: "premium-pleated-shirt.jpeg", alt: "WearVibeX Premium Pleated Shirt promotional poster, special price ₹349", details: "✨ Elevate Your Everyday Style! 🤍 Introducing our Premium Pleated Shirt – minimal, modern & timeless. 🔥 Special Price: Just ₹349/- ✔️ Unique Pleated Texture ✔️ Lightweight & Breathable ✔️ Relaxed Fit ✔️ Premium Look & Comfort", sizeGuide: "Please WhatsApp us to confirm available sizes." }, { id: "wide-leg-trousers", name: "Navy Wide Leg Trousers", category: "Trousers", price: 399, badge: "Limited · ₹399", image: "WhatsApp%20Image%202026-12-11%20at%208.50.36%20PM.jpeg", alt: "Navy wide leg trousers for everyday aesthetic wear", details: "Premium breathable fabric · Relaxed wide-leg fit · Elastic waistband · Deep pockets", sizeGuide: "Available sizes: S, M, L, XL. Please WhatsApp us to confirm stock." }, { id: "premium-daniel-jubilee-watch", name: "Premium Daniel Jubilee Watch", category: "Watches", price: 299, badge: "Premium · ₹299", image: "WhatsApp%20Image%202026-12-11%20at%208.35.51%20PM.jpeg", alt: "Premium men watch in an aesthetic gift box", details: "Premium quality · Classic and timeless design · Accurate timekeeping · Stylish and durable", sizeGuide: "Unisex adjustable metal strap · Please WhatsApp us for stock confirmation." }, { id: "classic-turtleneck-sweater", name: "Classic Turtleneck Sweater (B1G1 Pair)", category: "Sweaters", price: 499, badge: "B1G1 · 2 FOR ₹499", image: "turtleneck-sweater.jpeg", alt: "Wearvibex black and white turtleneck sweaters", details: "Buy 1 Get 1 Free · 2 sweaters total for ₹499.", sizeGuide: "Please message us on WhatsApp to confirm available sizes.", bundleQuantity: 2 },   {     id: "classy-ravishing-men-jackets",     name: "Classy Ravishing Men Jackets",     category: "Jackets",     price: 1349,     badge: "New",     image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=1200&q=90",     alt: "Placeholder image of a men's synthetic leather jacket",     details: "Synthetic leather · Solid pattern · Long sleeves · Net quantity: 1 · Sizes: S, M, L, XL",     sizeGuide: "S: Chest 40 in, length 26 in, waist 38 in, hip 39 in | M: Chest 42 in, length 27 in, waist 40 in, hip 41 in | L: Chest 44 in, length 28 in, waist 42 in, hip 43 in | XL: Chest 46 in, length 29 in, waist 44 in, hip 45 in",   },
+const products = [{ id: "premium-pleated-shirt", name: "Premium Pleated Shirt", category: "Shirts", price: 349, badge: "Special price · ₹349", image: "premium-pleated-shirt.jpeg", alt: "WearVibeX Premium Pleated Shirt promotional poster, special price ₹349", details: "✨ Elevate Your Everyday Style! 🤍 Introducing our Premium Pleated Shirt – minimal, modern & timeless. 🔥 Special Price: Just ₹349/- ✔️ Unique Pleated Texture ✔️ Lightweight & Breathable ✔️ Relaxed Fit ✔️ Premium Look & Comfort", sizeGuide: "Please WhatsApp us to confirm available sizes." }, { id: "wide-leg-trousers", name: "Navy Wide Leg Trousers", category: "Trousers", price: 399, badge: "Limited · ₹399", image: "WhatsApp%20Image%202026-12-11%20at%208.50.36%20PM.jpeg", alt: "Navy wide leg trousers for everyday aesthetic wear", details: "Premium breathable fabric · Relaxed wide-leg fit · Elastic waistband · Deep pockets", sizeGuide: "Available sizes: S, M, L, XL. Please WhatsApp us to confirm stock." }, { id: "premium-daniel-jubilee-watch", name: "Premium Daniel Jubilee Watch", category: "Watches", price: 299, badge: "Premium · ₹299", image: "WhatsApp%20Image%202026-12-11%20at%208.35.51%20PM.jpeg", alt: "Premium men watch in an aesthetic gift box", details: "Premium quality · Classic and timeless design · Accurate timekeeping · Stylish and durable", sizeGuide: "Unisex adjustable metal strap · Please WhatsApp us for stock confirmation." }, { id: "classic-turtleneck-sweater", name: "Classic Turtleneck Sweater (B1G1 Pair)", category: "Sweaters", price: 499, badge: "B1G1 · 2 FOR ₹499", image: "", alt: "Wearvibex black and white turtleneck sweaters", details: "Buy 1 Get 1 Free · 2 sweaters total for ₹499.", sizeGuide: "Please message us on WhatsApp to confirm available sizes.", bundleQuantity: 2 },   {     id: "classy-ravishing-men-jackets",     name: "Classy Ravishing Men Jackets",     category: "Jackets",     price: 1349,     badge: "New",     image: "",     alt: "Placeholder image of a men's synthetic leather jacket",     details: "Synthetic leather · Solid pattern · Long sleeves · Net quantity: 1 · Sizes: S, M, L, XL",     sizeGuide: "S: Chest 40 in, length 26 in, waist 38 in, hip 39 in | M: Chest 42 in, length 27 in, waist 40 in, hip 41 in | L: Chest 44 in, length 28 in, waist 42 in, hip 43 in | XL: Chest 46 in, length 29 in, waist 44 in, hip 45 in",   },
   {
     id: "meera-kurta",
     name: "Meera Cotton Kurta",
     category: "Kurtas",
     price: 1490,
     badge: "Bestseller",
-    image: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=800&q=80",
+    image: "",
     alt: "Relaxed neutral cotton kurta",
   },
   {
@@ -20,7 +20,7 @@ const products = [{ id: "premium-pleated-shirt", name: "Premium Pleated Shirt", 
     category: "Dresses",
     price: 2190,
     badge: "Just in",
-    image: "https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=800&q=80",
+    image: "",
     alt: "Flowing patterned midi dress",
   },
   {
@@ -29,7 +29,7 @@ const products = [{ id: "premium-pleated-shirt", name: "Premium Pleated Shirt", 
     category: "Sets",
     price: 2890,
     badge: "",
-    image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80",
+    image: "",
     alt: "Soft everyday co-ord set",
   },
   {
@@ -38,7 +38,7 @@ const products = [{ id: "premium-pleated-shirt", name: "Premium Pleated Shirt", 
     category: "Kurtas",
     price: 1690,
     badge: "",
-    image: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=800&q=80",
+    image: "",
     alt: "Everyday kurta in a warm rose colour",
   },
   {
@@ -47,7 +47,7 @@ const products = [{ id: "premium-pleated-shirt", name: "Premium Pleated Shirt", 
     category: "Dresses",
     price: 1990,
     badge: "Easy favourite",
-    image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=800&q=80",
+    image: "",
     alt: "Easy relaxed outfit for the weekend",
   },
   {
@@ -56,7 +56,7 @@ const products = [{ id: "premium-pleated-shirt", name: "Premium Pleated Shirt", 
     category: "Accessories",
     price: 790,
     badge: "",
-    image: "https://images.unsplash.com/photo-1601924994987-69e26d50dc26?auto=format&fit=crop&w=800&q=80",
+    image: "",
     alt: "Lightweight cotton scarf",
   },
   {
@@ -65,16 +65,16 @@ const products = [{ id: "premium-pleated-shirt", name: "Premium Pleated Shirt", 
     category: "Sets",
     price: 2690,
     badge: "Small batch",
-    image: "https://images.unsplash.com/photo-1551232864-3f0890e580d9?auto=format&fit=crop&w=800&q=80",
+    image: "",
     alt: "Comfortable coordinated outfit",
   },
   {
-    id: "wearvibex-slides",     name: "WearVibeX Men's Slide Slippers",     category: "Slippers",     price: 249,     badge: "New · ₹249",     image: "wearvibex-promo.jpeg",     gallery: ["wearvibex-promo.jpeg", "wearvibex-product.jpeg"],     alt: "WearVibeX men's black slide slippers",     details: "Lightweight · Soft footbed · Anti-skid sole · Durable strap",     sizeGuide: "Please WhatsApp us to confirm available sizes.",   },   {     id: "wearvibex-watch",     name: "WearVibeX Classic Men's Watch",     category: "Watches",     price: 199,     badge: "Special price · ₹199",     image: "wearvibex-watch-promo.jpeg",     gallery: ["wearvibex-watch-promo.jpeg", "wearvibex-watch-detail.jpeg"],     alt: "WearVibeX men's stainless-steel watch with dark dial",     details: "Classic design · Stainless-steel strap · Quartz movement",     sizeGuide: "Please WhatsApp us to confirm availability.",   },   { id: "black-waffle-henley", name: "Black Waffle Henley Top", category: "Tops", price: 299, badge: "New · ₹299", image: "henley-black-waffle.jpeg", alt: "Black waffle Henley top with buttons and relaxed fit", details: "Premium waffle fabric · Soft and comfortable · Relaxed fit · Aesthetic minimal style", sizeGuide: "Sizes M, L, XL, XXL · Please WhatsApp to confirm availability." }, { id: "beige-ribbed-henley", name: "Beige Ribbed Henley Tee", category: "Tops", price: 299, badge: "New · ₹299", image: "henley-beige-ribbed.jpeg", alt: "Beige ribbed Henley tee with a relaxed fit", details: "Premium ribbed fabric · Soft and comfortable · Relaxed fit · Timeless everyday style", sizeGuide: "Sizes M, L, XL, XXL · Please WhatsApp to confirm availability." }, { id: "grey-ribbed-henley", name: "Grey Ribbed Henley Tee", category: "Tops", price: 299, badge: "New · ₹299", image: "henley-grey-ribbed.jpeg", alt: "Grey ribbed Henley tee with a relaxed fit", details: "Premium ribbed fabric · Soft and comfortable · Relaxed fit · Timeless everyday style", sizeGuide: "Sizes M, L, XL, XXL · Please WhatsApp to confirm availability." }, { id: "little-sun-dress",
+    id: "wearvibex-slides",     name: "WearVibeX Men's Slide Slippers",     category: "Slippers",     price: 249,     badge: "New · ₹249",     image: "wearvibex-promo.jpeg",     gallery: ["wearvibex-promo.jpeg", "wearvibex-product.jpeg"],     alt: "WearVibeX men's black slide slippers",     details: "Lightweight · Soft footbed · Anti-skid sole · Durable strap",     sizeGuide: "Please WhatsApp us to confirm available sizes.",   },   {     id: "wearvibex-watch",     name: "WearVibeX Classic Men's Watch",     category: "Watches",     price: 199,     badge: "Special price · ₹199",     image: "wearvibex-watch-promo.jpeg",     gallery: ["wearvibex-watch-promo.jpeg", "wearvibex-watch-detail.jpeg"],     alt: "WearVibeX men's stainless-steel watch with dark dial",     details: "Classic design · Stainless-steel strap · Quartz movement",     sizeGuide: "Please WhatsApp us to confirm availability.",   },   { id: "black-waffle-henley", name: "Black Waffle Henley Top", category: "Tops", price: 299, badge: "New · ₹299", image: "", alt: "Black waffle Henley top with buttons and relaxed fit", details: "Premium waffle fabric · Soft and comfortable · Relaxed fit · Aesthetic minimal style", sizeGuide: "Sizes M, L, XL, XXL · Please WhatsApp to confirm availability." }, { id: "beige-ribbed-henley", name: "Beige Ribbed Henley Tee", category: "Tops", price: 299, badge: "New · ₹299", image: "", alt: "Beige ribbed Henley tee with a relaxed fit", details: "Premium ribbed fabric · Soft and comfortable · Relaxed fit · Timeless everyday style", sizeGuide: "Sizes M, L, XL, XXL · Please WhatsApp to confirm availability." }, { id: "grey-ribbed-henley", name: "Grey Ribbed Henley Tee", category: "Tops", price: 299, badge: "New · ₹299", image: "", alt: "Grey ribbed Henley tee with a relaxed fit", details: "Premium ribbed fabric · Soft and comfortable · Relaxed fit · Timeless everyday style", sizeGuide: "Sizes M, L, XL, XXL · Please WhatsApp to confirm availability." }, { id: "little-sun-dress",
     name: "Little Sun Dress",
     category: "Dresses",
     price: 2390,
     badge: "",
-    image: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=800&q=80",
+    image: "",
     alt: "A bright, relaxed summer dress",
   },
 ];
@@ -169,12 +169,13 @@ function renderProducts() {
     ...visibleProducts.map((product) => {
       const card = document.createElement("article");
       card.className = "product-card";
+      const hasImages = Boolean(product.image || product.gallery?.length);
       card.innerHTML = `
-        <div class="product-image-wrap">
+        ${hasImages ? `<div class="product-image-wrap">
           ${product.gallery ? `<div class="product-image-gallery">${product.gallery.map((image) => `<img class="product-image" src="${image}" alt="${product.alt}" loading="lazy" />`).join("")}</div>` : `<img class="product-image" src="${product.image}" alt="${product.alt}" loading="lazy" />`}
           ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ""}
           <button class="quick-add" type="button" data-add="${product.id}" aria-label="${product.bundleQuantity ? "Add one offer pair of " : "Add "}${product.name} to bag">${product.bundleQuantity ? "Add 1 pair&nbsp; +" : "Add to bag&nbsp; +"}</button>
-        </div>
+        </div>` : ""}
         <div class="product-info">
           <div>
             <h3 class="product-name">${product.name}</h3>
@@ -182,6 +183,7 @@ function renderProducts() {
           </div>
           <p class="product-price">${formatPrice(product.price)}</p>
         </div>
+        ${hasImages ? "" : `<button class="quick-add quick-add-text" type="button" data-add="${product.id}" aria-label="${product.bundleQuantity ? "Add one offer pair of " : "Add "}${product.name} to bag">${product.bundleQuantity ? "Add 1 pair&nbsp; +" : "Add to bag&nbsp; +"}</button>`}
       `;
       return card;
     }),
@@ -217,9 +219,9 @@ function updateCart() {
     ...cart.map((item) => {
       const product = products.find((entry) => entry.id === item.id);
       const line = document.createElement("div");
-      line.className = "cart-line";
+      line.className = product.image ? "cart-line" : "cart-line cart-line-no-image";
       line.innerHTML = `
-        <img src="${product.image}" alt="${product.alt}" />
+        ${product.image ? `<img src="${product.image}" alt="${product.alt}" />` : ""}
         <div class="cart-line-info">
           <h3 class="cart-line-name">${product.name}</h3>
           <p class="cart-line-category">${product.bundleQuantity ? "Buy 1 Get 1 Free · 2 sweaters per pair" : product.category}</p>

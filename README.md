@@ -24,7 +24,7 @@ This static demo has no inventory database, payment gateway or order-management 
 
 ## Preview locally
 
-Open `index.html` in a browser. Product photos and web fonts load from external services and need an internet connection.
+Open `index.html` in a browser. Web fonts load from an external service and need an internet connection.
 
 ## Publish with GitHub Pages
 
