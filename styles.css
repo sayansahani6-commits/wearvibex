@@ -41,8 +41,13 @@ img { display: block; width: 100%; }
 .cart-button { display: flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none; font-size: 11px; cursor: pointer; }
 .cart-count { display: grid; width: 19px; height: 19px; place-items: center; border-radius: 50%; background: var(--sage); font-size: 10px; }
 
-.hero { position: relative; display: grid; grid-template-columns: 1fr; min-height: 590px; padding: 38px 6.2% 55px; }
+.hero { position: relative; display: grid; grid-template-columns: .92fr 1.08fr; min-height: 590px; padding: 38px 6.2% 55px; }
 .hero-copy { position: relative; display: flex; max-width: 700px; flex-direction: column; align-items: flex-start; justify-content: center; padding: 20px 30px 20px 4%; }
+.hero-image { position: relative; min-height: 465px; overflow: hidden; background: #e4ded2; }
+.hero-image img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+.image-caption { position: absolute; right: 16px; bottom: 14px; padding: 8px 11px; background: rgba(248, 246, 241, .86); font-size: 9px; letter-spacing: .09em; text-transform: uppercase; }
+.hero-sticker { position: absolute; z-index: 1; top: 54%; left: 48.5%; display: grid; width: 105px; height: 105px; place-content: center; border-radius: 50%; background: var(--sage); font-family: var(--display); font-size: 15px; line-height: 1.15; text-align: center; transform: rotate(-9deg); }
+.hero-sticker span { margin-top: 5px; color: var(--accent); font-size: 16px; }
 .eyebrow { margin: 0 0 15px; color: var(--accent); font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
 h1, h2, h3, p { margin-top: 0; }
 .hero h1 { margin: 0; font-family: var(--display); font-size: clamp(62px, 7.5vw, 104px); font-weight: 500; letter-spacing: -.07em; line-height: .96; }
@@ -84,7 +89,9 @@ h1 em, h2 em { color: var(--accent); font-weight: 500; }
 .empty-state p { color: var(--muted); font-size: 11px; }
 .text-button { padding: 6px; border: 0; border-bottom: 1px solid var(--ink); background: transparent; cursor: pointer; font-size: 10px; }
 
-.story-section { display: grid; grid-template-columns: 1fr; min-height: 490px; background: #e7e8df; }
+.story-section { display: grid; grid-template-columns: 1fr 1fr; min-height: 490px; background: #e7e8df; }
+.story-image { min-height: 420px; overflow: hidden; }
+.story-image img { height: 100%; object-fit: cover; object-position: center 35%; }
 .story-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 70px 13%; }
 .story-copy h2 { max-width: 440px; }
 .story-copy > p:not(.eyebrow) { max-width: 370px; margin: 20px 0 24px; color: #67695f; font-size: 12px; line-height: 1.9; }
@@ -166,7 +173,9 @@ h1 em, h2 em { color: var(--accent); font-weight: 500; }
   .site-header { padding: 0 4%; }
   .main-nav { gap: 18px; }
   .hero { min-height: 500px; padding: 28px 4% 42px; }
+  .hero-image { min-height: 400px; }
   .hero-copy { padding-left: 1%; }
+  .hero-sticker { left: 46%; }
   .shop-section { padding: 74px 5% 80px; }
   .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 14px; }
   .story-copy { padding: 55px 9%; }
@@ -186,6 +195,8 @@ h1 em, h2 em { color: var(--accent); font-weight: 500; }
   .hero h1 { font-size: clamp(62px, 17vw, 87px); }
   .hero-intro { margin: 18px 0; }
   .hero-note { margin-top: 19px; }
+  .hero-image { min-height: 390px; }
+  .hero-sticker { top: auto; right: 29px; bottom: 300px; left: auto; width: 88px; height: 88px; font-size: 13px; }
   .shop-section { padding: 62px 18px 68px; }
   .section-heading { display: block; margin-bottom: 24px; }
   .section-heading h2 { font-size: 41px; }
@@ -202,6 +213,7 @@ h1 em, h2 em { color: var(--accent); font-weight: 500; }
   .product-name { font-size: 10px; }
   .product-price { font-size: 10px; }
   .story-section { grid-template-columns: 1fr; }
+  .story-image { min-height: 300px; max-height: 380px; }
   .story-copy { padding: 46px 25px 51px; }
   .story-copy h2 { font-size: 42px; }
   .newsletter-section { grid-template-columns: 1fr; gap: 20px; padding: 57px 22px 47px; }
