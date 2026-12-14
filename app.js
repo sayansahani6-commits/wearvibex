@@ -1,5 +1,7 @@
 const STORE_WHATSAPP = "+919229762921";
 const FREE_SHIPPING_THRESHOLD = 1999;
+const DISCOUNT_CODE = "WEARVIBEX@";
+const DISCOUNT_RATE = 0.1;
 const CART_STORAGE_KEY = "wearvibex-cart-v1";
 const SUPABASE_URL = "";
 const SUPABASE_ANON_KEY = "";
@@ -430,6 +432,7 @@ cartItems.addEventListener("click", (event) => {
 
 document.querySelector("#checkout-button").addEventListener("click", () => {
   document.querySelector("#checkout-error").textContent = "";
+  updateCheckoutDiscount();
   checkoutDialog.showModal();
   document.querySelector("#customer-name").focus();
 });
@@ -484,6 +487,36 @@ checkoutDialog.addEventListener("click", (event) => {
   if (event.target === checkoutDialog) checkoutDialog.close();
 });
 
+const discountCodeInput = document.querySelector("#discount-code");
+const discountCodeNote = document.querySelector("#discount-code-note");
+const checkoutTotal = document.querySelector("#checkout-total");
+
+function getCartSubtotal() {
+  return cart.reduce((sum, item) => {
+    const product = products.find((entry) => entry.id === item.id);
+    return sum + product.price * item.quantity;
+  }, 0);
+}
+
+function updateCheckoutDiscount() {
+  const code = discountCodeInput.value.trim();
+  const isValid = code.toUpperCase() === DISCOUNT_CODE;
+  const subtotal = getCartSubtotal();
+  const discount = isValid ? Math.round(subtotal * DISCOUNT_RATE) : 0;
+  discountCodeNote.textContent = isValid
+    ? `Code applied — you save ${formatPrice(discount)} (10% off).`
+    : code
+      ? "That code isn't valid. Try WEARVIBEX@."
+      : "Use WEARVIBEX@ for 10% off.";
+  discountCodeNote.classList.toggle("is-applied", isValid);
+  discountCodeNote.classList.toggle("is-error", Boolean(code) && !isValid);
+  checkoutTotal.textContent = isValid
+    ? `Subtotal ${formatPrice(subtotal)} · Discount −${formatPrice(discount)} · Total ${formatPrice(subtotal - discount)}`
+    : `Order total: ${formatPrice(subtotal)}`;
+}
+
+discountCodeInput.addEventListener("input", updateCheckoutDiscount);
+
 document.querySelector("#checkout-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const errorMessage = document.querySelector("#checkout-error");
@@ -497,26 +530,32 @@ document.querySelector("#checkout-form").addEventListener("submit", (event) => {
   const name = String(formData.get("name")).trim();
   const phone = String(formData.get("phone")).trim();
   const address = String(formData.get("address")).trim();
+  const discountCode = String(formData.get("discountCode")).trim();
+  if (discountCode && discountCode.toUpperCase() !== DISCOUNT_CODE) {
+    errorMessage.textContent = "That discount code isn't valid. Enter WEARVIBEX@ or leave it blank.";
+    return;
+  }
   const orderLines = cart.map((item) => {
     const product = products.find((entry) => entry.id === item.id);
     return product.bundleQuantity ? "• " + product.name + " — " + item.quantity + " pair" + (item.quantity === 1 ? "" : "s") + " (" + item.quantity * product.bundleQuantity + " sweaters total, Buy 1 Get 1 Free) — " + formatPrice(product.price * item.quantity) : "• " + product.name + " × " + item.quantity + " — " + formatPrice(product.price * item.quantity);
   });
-  const total = cart.reduce((sum, item) => {
-    const product = products.find((entry) => entry.id === item.id);
-    return sum + product.price * item.quantity;
-  }, 0);
+  const subtotal = getCartSubtotal();
+  const discount = discountCode ? Math.round(subtotal * DISCOUNT_RATE) : 0;
   const message = [
     "Hi wearvibex! I'd like to place an order:",
     "",
     ...orderLines,
     "",
-    `Subtotal: ${formatPrice(total)}`,
+    `Subtotal: ${formatPrice(subtotal)}`,
+    ...(discountCode ? [`Discount code: ${DISCOUNT_CODE}`, `Discount (10%): −${formatPrice(discount)}`] : []),
+    `Total: ${formatPrice(subtotal - discount)}`,
     `Name: ${name}`,
     `Phone: ${phone}`,
     `Delivery address: ${address}`,
   ].join("\n");
   window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
 });
+
 
 document.querySelector("#newsletter-form").addEventListener("submit", (event) => {
   event.preventDefault();

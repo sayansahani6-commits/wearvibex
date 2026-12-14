@@ -15,13 +15,13 @@
     />
     <meta property="og:type" content="website" />
     <title>wearvibex — Wear your story</title>
-    <link rel="stylesheet" href="styles.css?v=8" />
+    <link rel="stylesheet" href="styles.css?v=9" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="app.js?v=19" defer></script>
+    <script src="app.js?v=20" defer></script>
   </head>
   <body>
     <div class="announcement">
-      A little something for you: free shipping on orders over ₹1,999
+      Use code <strong>WEARVIBEX@</strong> for 10% off your order
     </div>
 
     <header class="site-header">
@@ -206,6 +206,10 @@
         <input id="customer-phone" name="phone" type="tel" autocomplete="tel" required />
         <label for="customer-address">Delivery address</label>
         <textarea id="customer-address" name="address" rows="3" autocomplete="street-address" required></textarea>
+        <label for="discount-code">Discount / referral code</label>
+        <input id="discount-code" name="discountCode" type="text" autocomplete="off" placeholder="Enter WEARVIBEX@" />
+        <p class="discount-code-note" id="discount-code-note" aria-live="polite">Use WEARVIBEX@ for 10% off.</p>
+        <div class="checkout-total" id="checkout-total" aria-live="polite"></div>
         <p class="form-error" id="checkout-error" role="alert"></p>
         <button class="button button-dark checkout-submit" type="submit">Continue to WhatsApp <span aria-hidden="true">↗</span></button>
       </form>
