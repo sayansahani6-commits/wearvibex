@@ -77,7 +77,7 @@ const products = [{ id: "premium-pleated-shirt", name: "Premium Pleated Shirt", 
     image: "",
     alt: "A bright, relaxed summer dress",
   },
-];
+].filter((product) => Boolean(product.image || product.gallery?.length));
 
 const productGrid = document.querySelector("#product-grid");
 const categoryList = document.querySelector("#category-list");
@@ -534,13 +534,6 @@ setAuthMode("signin");
 updateAuthSession(null);
 setCategory("All");
 updateCart();
-
-const sweaterChip = document.createElement("button");
-sweaterChip.type = "button";
-sweaterChip.className = "category-chip";
-sweaterChip.dataset.category = "Sweaters";
-sweaterChip.textContent = "Sweaters";
-categoryList.append(sweaterChip); const watchChip = document.createElement("button"); watchChip.type = "button"; watchChip.className = "category-chip"; watchChip.dataset.category = "Watches"; watchChip.textContent = "Watches"; categoryList.append(watchChip); const trousersChip = document.createElement("button"); trousersChip.type = "button"; trousersChip.className = "category-chip"; trousersChip.dataset.category = "Trousers"; trousersChip.textContent = "Trousers"; categoryList.append(trousersChip); const slippersChip = document.createElement("button"); slippersChip.type = "button"; slippersChip.className = "category-chip"; slippersChip.dataset.category = "Slippers"; slippersChip.textContent = "Slippers"; categoryList.append(slippersChip); const topsChip = document.createElement("button"); topsChip.type = "button"; topsChip.className = "category-chip"; topsChip.dataset.category = "Tops"; topsChip.textContent = "Tops"; categoryList.append(topsChip); const shirtsChip = document.createElement("button"); shirtsChip.type = "button"; shirtsChip.className = "category-chip"; shirtsChip.dataset.category = "Shirts"; shirtsChip.textContent = "Shirts"; categoryList.append(shirtsChip);
 
 const productZoomDialog = document.createElement("dialog");
 productZoomDialog.className = "product-zoom-dialog";
